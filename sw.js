@@ -1,0 +1,66 @@
+/* やしろ帳 オフライン用の仕組み（service worker） */
+var VER = 'yashiro-app-v1';
+var TILES = 'yashiro-tiles';
+var FONTS = 'yashiro-fonts';
+var MAX_TILES = 3000;
+var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(SHELL); }));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== VER && k !== TILES && k !== FONTS; }).map(function (k) { return caches.delete(k); }));
+  }));
+  self.clients.claim();
+});
+
+function trimTiles() {
+  return caches.open(TILES).then(function (c) {
+    return c.keys().then(function (keys) {
+      var extra = keys.length - MAX_TILES;
+      if (extra <= 0) return;
+      return Promise.all(keys.slice(0, extra).map(function (k) { return c.delete(k); }));
+    });
+  });
+}
+
+function tile(req) {
+  return caches.open(TILES).then(function (c) {
+    return c.match(req.url).then(function (hit) {
+      if (hit) return hit;
+      // CORS で取れれば控えを残す。取れなければ、ふつうに表示だけする
+      return fetch(req.url, { mode: 'cors' }).then(function (res) {
+        if (res.ok) { c.put(req.url, res.clone()); if (Math.random() < 0.05) trimTiles(); }
+        return res;
+      }).catch(function () { return fetch(req); });
+    });
+  });
+}
+
+function cacheFirst(name, req) {
+  return caches.open(name).then(function (c) {
+    return c.match(req).then(function (hit) {
+      return hit || fetch(req).then(function (res) { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; });
+    });
+  });
+}
+
+function shell(req) {
+  return caches.open(VER).then(function (c) {
+    return c.match(req, { ignoreSearch: true }).then(function (hit) {
+      var net = fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; }).catch(function () { return hit || c.match('./index.html'); });
+      return hit || net;
+    });
+  });
+}
+
+self.addEventListener('fetch', function (e) {
+  if (e.request.method !== 'GET') return;
+  var u = new URL(e.request.url);
+  if (u.hostname === 'cyberjapandata.gsi.go.jp') { e.respondWith(tile(e.request)); return; }
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') { e.respondWith(cacheFirst(FONTS, e.request)); return; }
+  if (u.origin === self.location.origin) { e.respondWith(shell(e.request)); }
+});
