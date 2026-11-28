@@ -1,6 +1,6 @@
 {
-  "name": "やしろ帳",
-  "short_name": "やしろ帳",
+  "name": "おやしろ手帳",
+  "short_name": "おやしろ手帳",
   "description": "小さな社と土着信仰の記録帳",
   "lang": "ja",
   "start_url": "./index.html",

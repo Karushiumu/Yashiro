@@ -1,13 +1,20 @@
-/* やしろ帳 オフライン用の仕組み（service worker） */
-var VER = 'yashiro-app-v1';
+/* おやしろ手帳 オフライン用の仕組み（service worker） */
+var VER = 'oyashiro-app-192d59786b';
 var TILES = 'yashiro-tiles';
 var FONTS = 'yashiro-fonts';
 var MAX_TILES = 3000;
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(SHELL); }));
-  self.skipWaiting();
+  e.waitUntil(caches.open(VER).then(function (c) {
+    return Promise.all(SHELL.map(function (u) { return fetch(new Request(u, { cache: 'reload' })).then(function (r) { if (r.ok) return c.put(u, r); }); }));
+  }));
+  // すぐには切りかえない。アプリの「開き直す」で切りかえる（はじめて入れたときだけ、すぐ使う）
+  if (!self.registration.active) self.skipWaiting();
+});
+
+self.addEventListener('message', function (e) {
+  if (e.data === 'skipWaiting') self.skipWaiting();
 });
 
 self.addEventListener('activate', function (e) {
@@ -51,8 +58,9 @@ function cacheFirst(name, req) {
 function shell(req) {
   return caches.open(VER).then(function (c) {
     return c.match(req, { ignoreSearch: true }).then(function (hit) {
-      var net = fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; }).catch(function () { return hit || c.match('./index.html'); });
-      return hit || net;
+      if (hit) return hit;
+      return fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; })
+        .catch(function () { return c.match('./index.html'); });
     });
   });
 }
