@@ -1,9 +1,11 @@
 /* おやしろ手帳 オフライン用の仕組み（service worker） */
-var VER = 'oyashiro-app-a34563d819';
+var VER = 'oyashiro-app-5cc6cd440a';
 var TILES = 'yashiro-tiles';
 var FONTS = 'yashiro-fonts';
 var MAX_TILES = 3000;
-var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+var SAVED = 'oyashiro-saved-tiles';
+var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
+  './fonts/zom-jp-400.woff2', './fonts/zom-jp-700.woff2', './fonts/zom-lat-400.woff2', './fonts/zom-lat-700.woff2', './fonts/yuji-jp.woff2', './fonts/yuji-lat.woff2'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) {
@@ -19,7 +21,7 @@ self.addEventListener('message', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== VER && k !== TILES && k !== FONTS; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k !== VER && k !== TILES && k !== FONTS && k !== SAVED; }).map(function (k) { return caches.delete(k); }));
   }));
   self.clients.claim();
 });
@@ -35,6 +37,12 @@ function trimTiles() {
 }
 
 function tile(req) {
+  return caches.open(SAVED).then(function (s) { return s.match(req.url); }).then(function (saved) {
+    if (saved) return saved;
+    return liveTile(req);
+  });
+}
+function liveTile(req) {
   return caches.open(TILES).then(function (c) {
     return c.match(req.url).then(function (hit) {
       if (hit) return hit;
@@ -68,6 +76,8 @@ function shell(req) {
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var u = new URL(e.request.url);
+  // 今昔マップ（ktgis.net）は決まりにより控えない：何もせず、ふつうに読みこませる
+  if (u.hostname === 'ktgis.net') return;
   if (u.hostname === 'cyberjapandata.gsi.go.jp') { e.respondWith(tile(e.request)); return; }
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') { e.respondWith(cacheFirst(FONTS, e.request)); return; }
   if (u.origin === self.location.origin) { e.respondWith(shell(e.request)); }
