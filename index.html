@@ -843,6 +843,24 @@ body.night .me .dot{background:#e8b25a;border-color:#ebe5d6}
 .me.nodir .dot{width:20px;height:20px;margin:-10px 0 0 -10px;border-width:3px}
 .updbar{position:fixed;left:10px;right:10px;bottom:calc(72px + var(--safe-b));z-index:1500;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--acc);border-radius:var(--r);padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .updbar span{flex:1;font-size:17px}
+
+/* 資料カード・つながり */
+nav.bottom button{font-size:13px}
+.titlein{font-family:var(--head);font-size:26px;border:0!important;border-bottom:1.5px dashed var(--line)!important;border-radius:0!important;background:transparent!important;padding:4px 2px!important;min-height:52px}
+.kmark{flex:none;width:40px;height:40px;border:1.5px solid var(--sub);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:20px;background:var(--bg)}
+.linkrow{display:flex;gap:8px;align-items:center}
+.linkrow .item{flex:1;min-width:0}
+.btn.small{min-height:44px;padding:0 12px;font-size:15px}
+.larrow{flex:none;width:22px;text-align:center;font-weight:700;font-size:20px;color:var(--acc)}
+.grp{margin:10px 0 2px;font-size:15px;color:var(--sub);font-weight:700}
+.samebar{border:1.5px solid var(--acc);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.samebar p{margin:0;line-height:1.6}
+.sel{width:100%;min-height:48px;padding:0 10px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--bg);font-size:17px}
+.dialog .h{margin-top:4px}
+.picker{max-height:88vh;display:flex;flex-direction:column}
+.picker .plist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.larr{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:14px solid #b3402a;transform-origin:50% 50%}
+.llab{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font-size:13px;font-weight:700;padding:1px 6px;border-radius:3px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -895,9 +913,20 @@ body.night .me .dot{background:#e8b25a;border-color:#ebe5d6}
     <!-- 一覧 -->
     <section class="view hidden" id="v-list" aria-label="社の一覧">
       <div class="pad">
-        <h2 class="vt">社の一覧</h2>
-        <input type="search" id="q" placeholder="名前・祭神・メモでしぼる" aria-label="名前・祭神・メモでしぼる">
+        <h2 class="vt">一覧・さがす</h2>
+        <input type="search" id="q" placeholder="社・資料・宿題をさがす" aria-label="社・資料・宿題をさがす">
         <div id="listBox" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </section>
+
+    <!-- 資料カード -->
+    <section class="view hidden" id="v-cards" aria-label="資料カード">
+      <div class="pad">
+        <div class="row" style="justify-content:space-between">
+          <h2 class="vt">資料カード</h2>
+          <button type="button" class="btn solid" id="btnNewCard">＋ 資料を足す</button>
+        </div>
+        <div id="cardBox" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
     </section>
 
@@ -1021,7 +1050,12 @@ body.night .me .dot{background:#e8b25a;border-color:#ebe5d6}
             <div class="typegrid hidden" id="typeGrid" role="group" aria-label="社の種類"></div>
           </div>
 
-          <div class="card"><label class="h" for="fSaijin">祭神</label><input type="text" id="fSaijin" placeholder="分からなければ空のまま、宿題に足す"></div>
+          <div class="card"><label class="h" for="fSaijin">祭神</label><input type="text" id="fSaijin" placeholder="分からなければ空のまま、宿題に足す">
+            <div class="samebar hidden" id="sameBar" role="status">
+              <p id="sameText"></p>
+              <div class="row"><button type="button" class="btn solid" id="sameGo">線を引く</button><button type="button" class="btn plain" id="sameLater">あとで</button></div>
+            </div>
+          </div>
 
           <div class="card">
             <p class="h">鳥居の形</p>
@@ -1044,6 +1078,18 @@ body.night .me .dot{background:#e8b25a;border-color:#ebe5d6}
           </div>
 
           <div class="card"><label class="h" for="fMemo">気になったこと・違和感</label><textarea id="fMemo" rows="5"></textarea></div>
+
+          <div class="card">
+            <p class="h">資料カード</p>
+            <div id="recCards" style="display:flex;flex-direction:column;gap:8px"></div>
+            <div class="row"><button type="button" class="btn" id="recCardAdd">＋ 資料を結びつける</button></div>
+          </div>
+
+          <div class="card">
+            <p class="h">つながり（ほかの社と）</p>
+            <div id="recLinks" style="display:flex;flex-direction:column;gap:8px"></div>
+            <div class="row"><button type="button" class="btn" id="recLinkAdd">＋ つながりを足す</button></div>
+          </div>
 
           <div class="card">
             <p class="h">手書き</p>
@@ -1075,6 +1121,45 @@ body.night .me .dot{background:#e8b25a;border-color:#ebe5d6}
         </div>
       </div>
     </section>
+    <!-- 資料カードを書く -->
+    <section class="view hidden" id="v-card" aria-label="資料カード" style="display:flex;flex-direction:column;overflow:hidden">
+      <div class="rechead">
+        <div class="row" style="justify-content:space-between">
+          <button type="button" class="back" id="cardBack">‹ もどる</button>
+          <span class="saved" id="cardSaved" aria-live="polite"></span>
+        </div>
+        <div class="chips" id="cKind" role="group" aria-label="資料の種類">
+          <button type="button" class="chip" data-k="book">本</button>
+          <button type="button" class="chip" data-k="paper">論文</button>
+          <button type="button" class="chip" data-k="web">Web</button>
+          <button type="button" class="chip" data-k="hear">聞いた話</button>
+        </div>
+        <input type="text" id="cTitle" class="titlein" placeholder="書名・題（聞いた話なら、話の名前）" aria-label="書名・題">
+      </div>
+      <div style="flex:1;overflow:auto">
+        <div class="pad" id="cardBody">
+          <div class="card">
+            <label class="h" for="cAuthor" id="cAuthorLabel">著者</label><input type="text" id="cAuthor">
+            <label class="h" for="cPage" id="cPageLabel">ページ</label><input type="text" id="cPage" placeholder="例：p.112〜118">
+            <div id="cUrlRow" class="hidden"><label class="h" for="cUrl">URL</label><input type="text" id="cUrl" inputmode="url" placeholder="https://"></div>
+          </div>
+          <div class="card"><label class="h" for="cMemo">要点</label><textarea id="cMemo" rows="7" placeholder="本に書いてあったこと。自分の言葉で短く"></textarea></div>
+          <div class="card">
+            <p class="h">結びつく社</p>
+            <div id="cShrines" style="display:flex;flex-direction:column;gap:8px"></div>
+            <div class="row"><button type="button" class="btn" id="cAddShrine">＋ 社を結びつける</button></div>
+          </div>
+          <div class="card">
+            <p class="h">写真（本のページなど・なくてもよい）</p>
+            <div class="thumbs" id="cThumbs"></div>
+            <div class="row"><label class="btn" style="display:inline-flex;align-items:center">＋ 写真を足す<input type="file" id="cFile" accept="image/*" multiple class="hidden"></label></div>
+          </div>
+          <div class="row" style="justify-content:flex-end;padding:8px 0 24px">
+            <button type="button" class="btn danger" id="cDelete">この資料カードを消す</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="updbar hidden" id="updBar" role="status">
@@ -1085,6 +1170,7 @@ body.night .me .dot{background:#e8b25a;border-color:#ebe5d6}
   <nav class="bottom" id="nav" aria-label="画面の切りかえ">
     <button type="button" data-v="map" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>地図</button>
     <button type="button" data-v="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5"/></svg>一覧</button>
+    <button type="button" data-v="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7M8 11h5"/></svg>資料</button>
     <button type="button" data-v="hw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg>宿題</button>
     <button type="button" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>設定</button>
   </nav>
@@ -1115,11 +1201,13 @@ var AREA_M = 400;
 var db = null;
 function openDB() {
   return new Promise(function (res, rej) {
-    var r = indexedDB.open('yashiro', 1);
+    var r = indexedDB.open('yashiro', 2);
     r.onupgradeneeded = function () {
       var d = r.result;
       if (!d.objectStoreNames.contains('shrines')) d.createObjectStore('shrines', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('images')) d.createObjectStore('images', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('cards')) d.createObjectStore('cards', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('links')) d.createObjectStore('links', { keyPath: 'id' });
     };
     r.onsuccess = function () { db = r.result; res(db); };
     r.onerror = function () { rej(r.error); };
@@ -1148,15 +1236,21 @@ var LS = {
 /* ---------- 自動の控え（Googleドライブ）の状態 ---------- */
 var bk = { silent: false, busy: false, timer: null, lastError: '' };
 var BK_EVERY = 3 * 60 * 1000;
-function bkQ() { return LS.get('bkq', { shrines: [], deleted: [], images: [] }); }
+function bkQ() {
+  var q = LS.get('bkq', {}) || {};
+  ['shrines', 'deleted', 'images', 'cards', 'cardsDel', 'links', 'linksDel'].forEach(function (k) { if (!Array.isArray(q[k])) q[k] = []; });
+  return q;
+}
+var BK_KEYS = { shrines: ['shrines', 'deleted'], cards: ['cards', 'cardsDel'], links: ['links', 'linksDel'] };
 function bkSetQ(q) { LS.set('bkq', q); }
 function bkCfg() { return LS.get('bk', null); }
 function bkMark(store, id, removed) {
   if (!bkCfg() || !id) return;
   var q = bkQ();
-  if (store === 'shrines') {
-    if (removed) { q.shrines = q.shrines.filter(function (x) { return x !== id; }); if (q.deleted.indexOf(id) < 0) q.deleted.push(id); }
-    else { if (q.shrines.indexOf(id) < 0) q.shrines.push(id); q.deleted = q.deleted.filter(function (x) { return x !== id; }); }
+  if (BK_KEYS[store]) {
+    var up = BK_KEYS[store][0], dn = BK_KEYS[store][1];
+    if (removed) { q[up] = q[up].filter(function (x) { return x !== id; }); if (q[dn].indexOf(id) < 0) q[dn].push(id); }
+    else { if (q[up].indexOf(id) < 0) q[up].push(id); q[dn] = q[dn].filter(function (x) { return x !== id; }); }
   } else if (store === 'images') {
     if (removed) q.images = q.images.filter(function (x) { return x !== id; });
     else if (q.images.indexOf(id) < 0) q.images.push(id);
@@ -1167,9 +1261,13 @@ function bkMark(store, id, removed) {
 
 /* ---------- 状態 ---------- */
 var shrines = [];
+var cards = [];       // 資料カード
+var links = [];       // つながり
 var current = null;   // 開いている社
+var curCard = null;   // 開いている資料カード
+var backStack = [];   // 社の記録と資料カードを行き来したときのもどり先
 var pick = null;      // {mode:'new'|'move', id}
-var map, markerLayer, areaLayer, meLayer;
+var map, markerLayer, areaLayer, meLayer, linkLayer;
 var track = { watchId: null, follow: false, pos: null, resume: false, notified: {}, near: null };
 var NEAR_M = 150;
 var imgCache = {};
@@ -1185,6 +1283,7 @@ function lastVisit(s) { var v = (s.visits || []).slice().sort(); return v.length
 function displayName(s) { return s.name && s.name.trim() ? s.name : '（名前なし）'; }
 
 function toast(msg) {
+  Array.prototype.forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); });
   var t = document.createElement('div');
   t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
   document.body.appendChild(t);
@@ -1229,14 +1328,14 @@ function setTheme(night) {
   var m = document.querySelector('meta[name=theme-color]');
   if (m) m.setAttribute('content', night ? '#131924' : '#f4efe3');
   LS.set('theme', night ? 'night' : 'day');
-  if (map) { drawAreas(); drawMe(); }
+  if (map) { drawAreas(); drawMe(); drawLinks(); }
 }
 
 /* ---------- 画面切りかえ ---------- */
 var currentView = 'map';
 function show(v) {
-  ['map', 'list', 'hw', 'set', 'rec'].forEach(function (k) { $('v-' + k).classList.toggle('hidden', k !== v); });
-  var inRec = v === 'rec';
+  ['map', 'list', 'cards', 'hw', 'set', 'rec', 'card'].forEach(function (k) { $('v-' + k).classList.toggle('hidden', k !== v); });
+  var inRec = v === 'rec' || v === 'card';
   $('topbar').classList.toggle('hidden', inRec);
   $('nav').classList.toggle('hidden', inRec);
   Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) {
@@ -1245,6 +1344,7 @@ function show(v) {
   currentView = v;
   if (v === 'map' && map) setTimeout(function () { map.invalidateSize(); }, 30);
   if (v === 'list') renderList();
+  if (v === 'cards') renderCards();
   if (v === 'hw') renderHw();
   if (v === 'set') renderSettings();
 }
@@ -1259,6 +1359,8 @@ function initMap() {
     attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'
   }).addTo(map);
   areaLayer = L.layerGroup().addTo(map);
+  linkLayer = L.layerGroup().addTo(map);
+  map.on('zoomend', drawLinks);
   markerLayer = L.layerGroup().addTo(map);
   meLayer = L.layerGroup().addTo(map);
   map.on('dragstart', function () { if (track.follow) { track.follow = false; updateLocBtn(); } });
@@ -1290,6 +1392,7 @@ function drawMarkers() {
     m.addTo(markerLayer);
   });
   drawAreas();
+  drawLinks();
   var went = shrines.filter(function (s) { return markerClass(s) === 'went'; }).length;
   var hw = shrines.reduce(function (n, s) { return n + openHw(s).length; }, 0);
   $('cntWent').textContent = '行った ' + went;
@@ -1474,6 +1577,8 @@ function confirmPick() {
 
 /* ---------- 社の記録 ---------- */
 function find(id) { for (var i = 0; i < shrines.length; i++) if (shrines[i].id === id) return shrines[i]; return null; }
+function findCard(id) { for (var i = 0; i < cards.length; i++) if (cards[i].id === id) return cards[i]; return null; }
+function findLink(id) { for (var i = 0; i < links.length; i++) if (links[i].id === id) return links[i]; return null; }
 
 var saveTimer = null;
 function touch() {
@@ -1494,9 +1599,11 @@ function flushSave() {
   return Promise.resolve();
 }
 
-function openRecord(id, isNew) {
+function openRecord(id, isNew, keep) {
   var s = find(id);
   if (!s) return;
+  if (!keep) backStack = [];
+  curCard = null;
   current = s;
   show('rec');
   $('recSaved').textContent = isNew ? '新しく記録しました' : '';
@@ -1529,7 +1636,7 @@ function renderRecordParts() {
   }).join('');
   // 見る所
   $('checkList').innerHTML = getChecklist().map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
-  renderVisits(); renderHwList(); renderThumbs();
+  renderVisits(); renderHwList(); renderThumbs(); renderRecCards(); renderRecLinks(); $('sameBar').classList.add('hidden');
   $('posText').textContent = typeof s.lat === 'number' ? ('緯度 ' + s.lat.toFixed(5) + '　経度 ' + s.lng.toFixed(5)) : '場所が決まっていません';
   var hasPos = typeof s.lat === 'number', ll = hasPos ? s.lat.toFixed(6) + ',' + s.lng.toFixed(6) : '';
   $('navGoogle').href = hasPos ? 'https://www.google.com/maps/dir/?api=1&destination=' + ll : '#';
@@ -1563,7 +1670,7 @@ function fillThumbs(box, ids, kind) {
   ids.forEach(function (id, i) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.setAttribute('aria-label', (kind === 'draw' ? '手書き' : '紙メモ') + (i + 1) + 'を大きく見る');
+    b.setAttribute('aria-label', (kind === 'draw' ? '手書き' : kind === 'card' ? '資料の写真' : '紙メモ') + (i + 1) + 'を大きく見る');
     var img = document.createElement('img'); img.alt = '';
     b.appendChild(img);
     loadImg(id).then(function (src) { img.src = src || ''; });
@@ -1592,10 +1699,15 @@ function viewImage(id, kind) {
     if (b.dataset.a === 'close') { o.remove(); return; }
     confirmBox('この' + (kind === 'draw' ? '手書き' : '写真') + 'を消しますか。元にはもどせません。', '消す', 'やめる', true).then(function (ok) {
       if (!ok) return;
-      var key = kind === 'draw' ? 'drawings' : 'notes';
-      current[key] = (current[key] || []).filter(function (x) { return x !== id; });
       del('images', id); delete imgCache[id];
-      touch(); renderThumbs(); o.remove();
+      if (kind === 'card') {
+        if (curCard) { curCard.images = (curCard.images || []).filter(function (x) { return x !== id; }); touchCard(); renderCardParts(); }
+      } else {
+        var key = kind === 'draw' ? 'drawings' : 'notes';
+        current[key] = (current[key] || []).filter(function (x) { return x !== id; });
+        touch(); renderThumbs();
+      }
+      o.remove();
     });
   });
   document.body.appendChild(o);
@@ -1682,21 +1794,42 @@ function openDraw() {
   setTimeout(size, 20);
 }
 
-/* ---------- 一覧 ---------- */
+/* ---------- 一覧・検索 ---------- */
+function hit(text, q) { return String(text || '').toLowerCase().indexOf(q) >= 0; }
+function snippet(text, q) {
+  var t = String(text || ''), i = t.toLowerCase().indexOf(q);
+  if (i < 0) return '';
+  var a = Math.max(0, i - 12), b = Math.min(t.length, i + q.length + 18);
+  return (a > 0 ? '…' : '') + t.slice(a, b).replace(/\s+/g, ' ') + (b < t.length ? '…' : '');
+}
+function shrineItem(s, sub) {
+  var cls = markerClass(s), lv = lastVisit(s), n = openHw(s).length;
+  return '<button type="button" class="item" data-id="' + s.id + '">' + iconSvg(s.type, 40) +
+    '<span class="t"><span class="n">' + esc(displayName(s)) + '</span><span class="s">' + (sub ? esc(sub) : STATUS_WORD[cls] + (lv ? '・最後 ' + fmtDate(lv) : '') + (s.saijin ? '・' + esc(s.saijin) : '')) + '</span></span>' +
+    (n ? '<span class="q">？ 宿題 ' + n + '</span>' : '') + '</button>';
+}
 function renderList() {
-  var q = ($('q').value || '').trim();
-  var list = shrines.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
-  if (q) list = list.filter(function (s) { return [s.name, s.saijin, s.memo, s.shinmon, s.keidai, s.sekihi].join(' ').indexOf(q) >= 0; });
-  if (!list.length) {
-    $('listBox').innerHTML = '<p class="empty">' + (q ? '見つかりませんでした。' : 'まだ記録がありません。<br>地図の「＋ 記録する」から始めます。') + '</p>';
+  var q = ($('q').value || '').trim().toLowerCase();
+  if (!q) {
+    var list = shrines.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    $('listBox').innerHTML = list.length ? list.map(function (s) { return shrineItem(s); }).join('') :
+      '<p class="empty">まだ記録がありません。<br>地図の「＋ 記録する」から始めます。</p>';
     return;
   }
-  $('listBox').innerHTML = list.map(function (s) {
-    var cls = markerClass(s), lv = lastVisit(s), n = openHw(s).length;
-    return '<button type="button" class="item" data-id="' + s.id + '">' + iconSvg(s.type, 40) +
-      '<span class="t"><span class="n">' + esc(displayName(s)) + '</span><span class="s">' + STATUS_WORD[cls] + (lv ? '・最後 ' + fmtDate(lv) : '') + (s.saijin ? '・' + esc(s.saijin) : '') + '</span></span>' +
-      (n ? '<span class="q">？ 宿題 ' + n + '</span>' : '') + '</button>';
-  }).join('');
+  var sh = [];
+  shrines.forEach(function (s) {
+    var fields = [['', s.name], ['祭神：', s.saijin], ['神紋：', s.shinmon], ['境内：', s.keidai], ['石碑：', s.sekihi], ['メモ：', s.memo]];
+    (s.homework || []).forEach(function (h) { fields.push(['宿題：', h.text]); });
+    for (var i = 0; i < fields.length; i++) if (hit(fields[i][1], q)) { sh.push({ s: s, sub: i === 0 ? '' : fields[i][0] + snippet(fields[i][1], q) }); return; }
+  });
+  var cs = [];
+  cards.forEach(function (c) {
+    var fields = [['', c.title], ['著者：', c.author], ['要点：', c.memo], ['URL：', c.url]];
+    for (var i = 0; i < fields.length; i++) if (hit(fields[i][1], q)) { cs.push({ c: c, sub: i === 0 ? '' : fields[i][0] + snippet(fields[i][1], q) }); return; }
+  });
+  var html = '<h3 class="grp">社（' + sh.length + '）</h3>' + (sh.length ? sh.map(function (x) { return shrineItem(x.s, x.sub); }).join('') : '<p class="note">見つかりませんでした。</p>');
+  html += '<h3 class="grp">資料カード（' + cs.length + '）</h3>' + (cs.length ? cs.map(function (x) { return cardItem(x.c, x.sub); }).join('') : '<p class="note">見つかりませんでした。</p>');
+  $('listBox').innerHTML = html;
 }
 
 /* ---------- 宿題 ---------- */
@@ -1720,14 +1853,14 @@ function renderSettings() {
   renderBackup();
   $('checkEdit').value = getChecklist().join('\n');
   getAll('images').then(function (imgs) {
-    $('dataInfo').textContent = '社 ' + shrines.length + ' 件・画像 ' + imgs.length + ' 枚';
+    $('dataInfo').textContent = '社 ' + shrines.length + ' 件・資料カード ' + cards.length + ' 件・つながり ' + links.length + ' 本・画像 ' + imgs.length + ' 枚';
   });
 }
 function exportData() {
-  return flushSave().then(function () { return getAll('images'); }).then(function (imgs) {
+  return flushSave().then(flushCard).then(function () { return getAll('images'); }).then(function (imgs) {
     var images = {};
     imgs.forEach(function (r) { images[r.id] = r.data; });
-    var data = { app: 'oyashiro', version: 1, exportedAt: new Date().toISOString(), settings: { checklist: getChecklist() }, shrines: shrines, images: images };
+    var data = { app: 'oyashiro', version: 2, exportedAt: new Date().toISOString(), settings: { checklist: getChecklist() }, shrines: shrines, cards: cards, links: links, images: images };
     var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     var name = 'oyashiro-' + today().replace(/-/g, '') + '.json';
     var file = null;
@@ -1759,7 +1892,7 @@ function importData(file) {
         : Promise.resolve(true);
       go.then(function (ok) {
         if (!ok) return;
-        var p = mode === 'replace' ? clearStore('shrines').then(function () { return clearStore('images'); }) : Promise.resolve();
+        var p = mode === 'replace' ? Promise.all(['shrines', 'images', 'cards', 'links'].map(clearStore)) : Promise.resolve();
         p.then(function () {
           var byId = {};
           (mode === 'replace' ? [] : shrines).forEach(function (s) { byId[s.id] = s; });
@@ -1770,9 +1903,14 @@ function importData(file) {
             else if ((s.updatedAt || 0) > (ex.updatedAt || 0)) { updated++; tasks.push(put('shrines', s)); }
           });
           Object.keys(data.images || {}).forEach(function (id) { tasks.push(put('images', { id: id, data: data.images[id] })); });
+          [['cards', cards], ['links', links]].forEach(function (pair) {
+            var have = {};
+            (mode === 'replace' ? [] : pair[1]).forEach(function (x) { have[x.id] = x; });
+            (data[pair[0]] || []).forEach(function (x) { var ex = have[x.id]; if (!ex || (x.updatedAt || 0) > (ex.updatedAt || 0)) tasks.push(put(pair[0], x)); });
+          });
           if (data.settings && Array.isArray(data.settings.checklist) && mode === 'replace') LS.set('checklist', data.settings.checklist);
-          return Promise.all(tasks).then(function () { return getAll('shrines'); }).then(function (all) {
-            shrines = all; imgCache = {};
+          return Promise.all(tasks).then(loadAll).then(function () {
+            var all = shrines; imgCache = {};
             drawMarkers(); renderSettings(); fitAll();
             toast(mode === 'replace' ? '入れかえました（社 ' + all.length + ' 件）' : '読みこみました（新しく ' + added + ' 件・更新 ' + updated + ' 件）');
           });
@@ -1803,10 +1941,11 @@ function bind() {
   $('pickCancel').addEventListener('click', function () { var p = pick; endPick(); if (p && p.mode === 'move') openRecord(p.id); });
   $('pickStatus').addEventListener('click', function (e) { var b = e.target.closest('button[data-st]'); if (b) setPickStatus(b.dataset.st); });
 
-  $('recBack').addEventListener('click', function () { flushSave().then(function () { current = null; show(LS.get('lastView', 'map')); }); });
+  $('recBack').addEventListener('click', function () { flushSave().then(function () { current = null; goBack(); }); });
   [['fName', 'name'], ['fSaijin', 'saijin'], ['fShinmon', 'shinmon'], ['fKeidai', 'keidai'], ['fSekihi', 'sekihi'], ['fMemo', 'memo']].forEach(function (p) {
     $(p[0]).addEventListener('input', function () { if (!current) return; current[p[1]] = this.value; touch(); });
   });
+  $('fSaijin').addEventListener('change', checkSameSaijin);
   $('fStatus').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-st]'); if (!b || !current) return;
     current.status = b.dataset.st;
@@ -1891,15 +2030,23 @@ function bind() {
       if (!ok) return;
       clearTimeout(saveTimer); saveTimer = null;
       (s.drawings || []).concat(s.notes || []).forEach(function (id) { del('images', id); delete imgCache[id]; });
+      links.filter(function (l) { return l.from === s.id || l.to === s.id; }).forEach(function (l) { del('links', l.id); });
+      links = links.filter(function (l) { return l.from !== s.id && l.to !== s.id; });
+      cards.forEach(function (c) {
+        if ((c.shrineIds || []).indexOf(s.id) >= 0) { c.shrineIds = c.shrineIds.filter(function (x) { return x !== s.id; }); c.updatedAt = Date.now(); put('cards', c); }
+      });
       del('shrines', s.id).then(function () {
         shrines = shrines.filter(function (x) { return x.id !== s.id; });
-        current = null; drawMarkers(); show(LS.get('lastView', 'map')); toast('消しました');
+        current = null; drawMarkers(); goBack(); toast('消しました');
       });
     });
   });
 
   $('q').addEventListener('input', renderList);
-  $('listBox').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) { LS.set('lastView', 'list'); openRecord(b.dataset.id); } });
+  $('listBox').addEventListener('click', function (e) {
+    var c = e.target.closest('button[data-card]'); if (c) { openCard(c.dataset.card); return; }
+    var b = e.target.closest('button[data-id]'); if (b) openRecord(b.dataset.id);
+  });
   $('hwBox').addEventListener('click', function (e) {
     var t = e.target.closest('button[data-hid]');
     if (t) {
@@ -1909,7 +2056,7 @@ function bind() {
       put('shrines', s).then(function () { drawMarkers(); renderHw(); toast('解けた宿題にしました'); });
       return;
     }
-    var b = e.target.closest('button[data-id]'); if (b) { LS.set('lastView', 'hw'); openRecord(b.dataset.id); }
+    var b = e.target.closest('button[data-id]'); if (b) openRecord(b.dataset.id);
   });
   $('btnExport').addEventListener('click', exportData);
   $('fileImport').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) importData(f); });
@@ -1934,7 +2081,7 @@ function bind() {
 
 /* 地図・一覧・宿題のどこから開いたかを覚える */
 var _show = show;
-show = function (v) { if (v === 'map' || v === 'list' || v === 'hw') LS.set('lastView', v === 'map' ? 'map' : v); _show(v); };
+show = function (v) { if (v === 'map' || v === 'list' || v === 'hw' || v === 'cards') { LS.set('lastView', v); backStack = []; } _show(v); };
 
 /* ---------- 自動の控え：送る・もどす ---------- */
 function bkCall(body) {
@@ -1953,7 +2100,7 @@ function bkErrText(e) {
   if (!navigator.onLine) return '電波がないので、つながったら送ります';
   return '送れませんでした（' + m.slice(0, 40) + '）。つながったら、また送ります';
 }
-function bkPending() { var q = bkQ(); return q.shrines.length + q.deleted.length + q.images.length; }
+function bkPending() { var q = bkQ(); return ['shrines', 'deleted', 'images', 'cards', 'cardsDel', 'links', 'linksDel'].reduce(function (n, k) { return n + q[k].length; }, 0); }
 function backupNow(manual) {
   var c = bkCfg();
   if (!c || bk.busy) return Promise.resolve(false);
@@ -1962,7 +2109,8 @@ function backupNow(manual) {
   bk.busy = true; renderBackup();
   var q = bkQ();
   var imgs = q.images.slice(), ids = q.shrines.slice(), dels = q.deleted.slice(), sent = {};
-  var p = flushSave();
+  var cIds = q.cards.slice(), cDel = q.cardsDel.slice(), lIds = q.links.slice(), lDel = q.linksDel.slice(), sentC = {}, sentL = {};
+  var p = flushSave().then(flushCard);
   imgs.forEach(function (id) {
     p = p.then(function () { return getOne('images', id); }).then(function (r) {
       var done = function () { var q2 = bkQ(); q2.images = q2.images.filter(function (x) { return x !== id; }); bkSetQ(q2); };
@@ -1973,12 +2121,27 @@ function backupNow(manual) {
   return p.then(function () {
     var list = ids.map(find).filter(Boolean);
     list.forEach(function (x) { sent[x.id] = x.updatedAt || 0; });
-    return bkCall({ op: 'save', shrines: list, deleted: dels, settings: { checklist: getChecklist() } });
+    var cl = cIds.map(findCard).filter(Boolean), ll = lIds.map(findLink).filter(Boolean);
+    cl.forEach(function (x) { sentC[x.id] = x.updatedAt || 0; }); ll.forEach(function (x) { sentL[x.id] = x.updatedAt || 0; });
+    return bkCall({ op: 'save', shrines: list, deleted: dels, cards: cl, deletedCards: cDel, links: ll, deletedLinks: lDel, settings: { checklist: getChecklist() } });
   }).then(function (j) {
     var q3 = bkQ();
     q3.shrines = q3.shrines.filter(function (x) { var t = find(x); return ids.indexOf(x) < 0 || (t && (t.updatedAt || 0) > (sent[x] || 0)); });
     q3.deleted = q3.deleted.filter(function (x) { return dels.indexOf(x) < 0; });
+    var old = !j.ver || j.ver < 2;
+    if (!old) {
+      q3.cards = q3.cards.filter(function (x) { var t = findCard(x); return cIds.indexOf(x) < 0 || (t && (t.updatedAt || 0) > (sentC[x] || 0)); });
+      q3.links = q3.links.filter(function (x) { var t = findLink(x); return lIds.indexOf(x) < 0 || (t && (t.updatedAt || 0) > (sentL[x] || 0)); });
+      q3.cardsDel = q3.cardsDel.filter(function (x) { return cDel.indexOf(x) < 0; });
+      q3.linksDel = q3.linksDel.filter(function (x) { return lDel.indexOf(x) < 0; });
+    }
     bkSetQ(q3);
+    if (old && (cIds.length || lIds.length || cDel.length || lDel.length)) {
+      var cfg0 = bkCfg(); cfg0.lastAt = Date.now(); cfg0.count = j.count; LS.set('bk', cfg0);
+      bk.busy = false; bk.lastError = '控え係（GAS）が古い版なので、資料カードとつながりを送れません。READMEの「Code.gs を直したとき」の手順で新しくしてください'; renderBackup();
+      if (manual) toast(bk.lastError);
+      return false;
+    }
     var cfg = bkCfg(); cfg.lastAt = Date.now(); cfg.count = j.count; LS.set('bk', cfg);
     bk.lastError = ''; bk.busy = false; renderBackup();
     if (manual) toast('Googleドライブに控えました');
@@ -1991,7 +2154,8 @@ function backupNow(manual) {
 }
 function bkMarkAll() {
   return getAll('images').then(function (imgs) {
-    bkSetQ({ shrines: shrines.map(function (s) { return s.id; }), deleted: [], images: imgs.map(function (r) { return r.id; }) });
+    var ids = function (a) { return a.map(function (x) { return x.id; }); };
+    bkSetQ({ shrines: ids(shrines), deleted: [], images: ids(imgs), cards: ids(cards), cardsDel: [], links: ids(links), linksDel: [] });
   });
 }
 function bkStart() {
@@ -2021,7 +2185,7 @@ function bkConnect() {
 function bkStop() {
   confirmBox('自動の控えを止めますか。ドライブにある控えは消えません。', '止める', 'やめる', false).then(function (ok) {
     if (!ok) return;
-    clearInterval(bk.timer); LS.set('bk', null); bkSetQ({ shrines: [], deleted: [], images: [] }); renderBackup();
+    clearInterval(bk.timer); LS.set('bk', null); bkSetQ({}); renderBackup();
     toast('自動の控えを止めました');
   });
 }
@@ -2035,17 +2199,24 @@ function bkRestore() {
       var take = j.shrines.filter(function (s) { var ex = byId[s.id]; return !ex || (s.updatedAt || 0) > (ex.updatedAt || 0); });
       var need = {};
       take.forEach(function (s) { (s.drawings || []).concat(s.notes || []).forEach(function (id) { need[id] = 1; }); });
+      var newer = function (list, mine) {
+        var m = {}; mine.forEach(function (x) { m[x.id] = x; });
+        return (list || []).filter(function (x) { var ex = m[x.id]; return !ex || (x.updatedAt || 0) > (ex.updatedAt || 0); });
+      };
+      var takeC = newer(j.cards, cards), takeL = newer(j.links, links);
+      takeC.forEach(function (c) { (c.images || []).forEach(function (id) { need[id] = 1; }); });
       bk.silent = true;
-      var p = Promise.all(take.map(function (s) { return put('shrines', s); }));
+      var p = Promise.all(take.map(function (s) { return put('shrines', s); })
+        .concat(takeC.map(function (c) { return put('cards', c); }), takeL.map(function (l) { return put('links', l); })));
       Object.keys(need).forEach(function (id) {
         p = p.then(function () { return getOne('images', id); }).then(function (r) {
           if (r) return;
           return bkCall({ op: 'loadImage', id: id }).then(function (k) { if (k.data) return put('images', { id: id, data: k.data }); });
         });
       });
-      return p.then(function () { bk.silent = false; return getAll('shrines'); }).then(function (all) {
-        shrines = all; imgCache = {}; drawMarkers(); renderSettings(); fitAll();
-        toast('控えから ' + take.length + ' 件を読みこみました');
+      return p.then(function () { bk.silent = false; return loadAll(); }).then(function () {
+        imgCache = {}; drawMarkers(); renderSettings(); fitAll();
+        toast('控えから 社 ' + take.length + ' 件・資料 ' + takeC.length + ' 件・つながり ' + takeL.length + ' 本を読みこみました');
       });
     }).catch(function (e) { bk.silent = false; toast(bkErrText(e)); });
   });
@@ -2060,6 +2231,379 @@ function renderBackup() {
   $('bkState').textContent = bk.busy ? '送っています…' :
     (bk.lastError ? bk.lastError : (c.lastAt ? '最後の控え：' + fmtTime(c.lastAt) + (c.count != null ? '（社 ' + c.count + ' 件）' : '') : 'まだ控えていません'));
   $('bkPend').textContent = n ? '送っていない変更：' + n + ' 件（数分おきに送ります）' : '送っていない変更はありません';
+}
+
+/* ---------- 読みこみ・もどる ---------- */
+function loadAll() {
+  return Promise.all([getAll('shrines'), getAll('cards'), getAll('links')]).then(function (r) {
+    shrines = r[0] || []; cards = r[1] || []; links = r[2] || [];
+  });
+}
+function goBack() {
+  var b = backStack.pop();
+  if (b && b.v === 'rec' && find(b.id)) { openRecord(b.id, false, true); return; }
+  if (b && b.v === 'card' && findCard(b.id)) { openCard(b.id, true); return; }
+  backStack = [];
+  _show(LS.get('lastView', 'map'));
+}
+function recToCard(cardId) {
+  var sid = current && current.id;
+  flushSave().then(function () { if (sid) backStack.push({ v: 'rec', id: sid }); current = null; openCard(cardId, true); });
+}
+function cardToRec(shrineId) {
+  var cid = curCard && curCard.id;
+  flushCard().then(function () { if (cid) backStack.push({ v: 'card', id: cid }); curCard = null; openRecord(shrineId, false, true); });
+}
+
+/* ---------- 資料カード ---------- */
+var CARD_KINDS = [['book', '本', '本'], ['paper', '論文', '論'], ['web', 'Web', 'W'], ['hear', '聞いた話', '話']];
+function kindWord(k) { for (var i = 0; i < CARD_KINDS.length; i++) if (CARD_KINDS[i][0] === k) return CARD_KINDS[i][1]; return '資料'; }
+function kindMark(k) { for (var i = 0; i < CARD_KINDS.length; i++) if (CARD_KINDS[i][0] === k) return CARD_KINDS[i][2]; return '資'; }
+function cardTitle(c) { return c.title && c.title.trim() ? c.title : '（題なし）'; }
+function cardItem(c, sub) {
+  var n = (c.shrineIds || []).length;
+  var info = sub ? esc(sub) : esc(kindWord(c.kind) + (c.author ? '・' + c.author : '') + (c.page ? '・' + c.page : ''));
+  return '<button type="button" class="item" data-card="' + c.id + '"><span class="kmark" aria-hidden="true">' + esc(kindMark(c.kind)) + '</span>' +
+    '<span class="t"><span class="n">' + esc(cardTitle(c)) + '</span><span class="s">' + info + '</span></span>' +
+    (n ? '<span class="q" style="color:var(--sub)">社 ' + n + '</span>' : '') + '</button>';
+}
+function renderCards() {
+  var list = cards.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  $('cardBox').innerHTML = list.length ? list.map(function (c) { return cardItem(c); }).join('') :
+    '<p class="empty">まだ資料カードがありません。<br>本や話で知ったことを、ここにためていきます。</p>';
+}
+function newCard(shrineId) {
+  var now = Date.now();
+  var c = { id: 'c' + uid(), kind: 'book', title: '', author: '', page: '', url: '', memo: '', images: [], shrineIds: shrineId ? [shrineId] : [], createdAt: now, updatedAt: now };
+  cards.push(c);
+  return put('cards', c).then(function () { return c; });
+}
+function openCard(id, keep) {
+  var c = findCard(id);
+  if (!c) return;
+  if (!keep) backStack = [];
+  curCard = c;
+  _show('card');
+  $('cardSaved').textContent = '';
+  $('cTitle').value = c.title || '';
+  $('cAuthor').value = c.author || '';
+  $('cPage').value = c.page || '';
+  $('cUrl').value = c.url || '';
+  $('cMemo').value = c.memo || '';
+  renderCardParts();
+  $('cardBody').parentNode.scrollTop = 0;
+}
+function renderCardParts() {
+  var c = curCard;
+  setPressed($('cKind'), 'k', c.kind);
+  $('cUrlRow').classList.toggle('hidden', c.kind !== 'web');
+  $('cAuthorLabel').textContent = c.kind === 'hear' ? '話してくれた人' : '著者';
+  $('cPageLabel').textContent = c.kind === 'hear' ? 'いつ・どこで' : (c.kind === 'web' ? '見た日' : 'ページ');
+  fillThumbs($('cThumbs'), c.images || [], 'card');
+  var ss = (c.shrineIds || []).map(find).filter(Boolean);
+  $('cShrines').innerHTML = ss.length ? ss.map(function (s) {
+    return '<div class="linkrow"><button type="button" class="item" data-open="' + s.id + '">' + iconSvg(s.type, 36) + '<span class="t"><span class="n">' + esc(displayName(s)) + '</span></span></button>' +
+      '<button type="button" class="btn plain small" data-unlink="' + s.id + '" aria-label="' + esc(displayName(s)) + ' との結びつきを外す">外す</button></div>';
+  }).join('') : '<p class="note">まだ結びついた社はありません。</p>';
+}
+var cardTimer = null;
+function touchCard() {
+  if (!curCard) return;
+  curCard.updatedAt = Date.now();
+  $('cardSaved').textContent = '保存中…';
+  clearTimeout(cardTimer);
+  var c = curCard;
+  cardTimer = setTimeout(function () {
+    cardTimer = null;
+    put('cards', c).then(function () { $('cardSaved').textContent = '保存しました'; drawLinks(); })
+      .catch(function () { $('cardSaved').textContent = '保存できませんでした'; });
+  }, 350);
+}
+function flushCard() {
+  if (cardTimer && curCard) { clearTimeout(cardTimer); cardTimer = null; return put('cards', curCard); }
+  return Promise.resolve();
+}
+function bindCards() {
+  $('btnNewCard').addEventListener('click', function () { newCard().then(function (c) { openCard(c.id); setTimeout(function () { $('cTitle').focus(); }, 80); }); });
+  $('cardBox').addEventListener('click', function (e) { var b = e.target.closest('button[data-card]'); if (b) openCard(b.dataset.card); });
+  $('cardBack').addEventListener('click', function () { flushCard().then(function () { curCard = null; goBack(); }); });
+  [['cTitle', 'title'], ['cAuthor', 'author'], ['cPage', 'page'], ['cUrl', 'url'], ['cMemo', 'memo']].forEach(function (p) {
+    $(p[0]).addEventListener('input', function () { if (!curCard) return; curCard[p[1]] = this.value; touchCard(); });
+  });
+  $('cKind').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-k]'); if (!b || !curCard) return;
+    curCard.kind = b.dataset.k; renderCardParts(); touchCard();
+  });
+  $('cFile').addEventListener('change', function () {
+    var files = Array.prototype.slice.call(this.files || []); this.value = '';
+    if (!files.length || !curCard) return;
+    var c = curCard;
+    toast('写真を取りこんでいます');
+    files.reduce(function (p, f) {
+      return p.then(function () { return shrinkImage(f, 1600).then(saveImg).then(function (id) { c.images = (c.images || []).concat(id); }); });
+    }, Promise.resolve()).then(function () { if (curCard === c) renderCardParts(); touchCard(); toast('写真を入れました'); })
+      .catch(function () { toast('写真を読みこめませんでした'); });
+  });
+  $('cShrines').addEventListener('click', function (e) {
+    if (!curCard) return;
+    var o = e.target.closest('button[data-open]'); if (o) { cardToRec(o.dataset.open); return; }
+    var u = e.target.closest('button[data-unlink]');
+    if (u) { curCard.shrineIds = curCard.shrineIds.filter(function (x) { return x !== u.dataset.unlink; }); renderCardParts(); touchCard(); }
+  });
+  $('cAddShrine').addEventListener('click', function () {
+    if (!curCard) return;
+    var c = curCard;
+    pickShrine({ exclude: c.shrineIds || [], title: 'この資料に結びつける社を選ぶ' }).then(function (sid) {
+      if (!sid) return;
+      c.shrineIds = (c.shrineIds || []).concat(sid);
+      if (curCard === c) renderCardParts();
+      touchCard();
+    });
+  });
+  $('cDelete').addEventListener('click', function () {
+    if (!curCard) return;
+    var c = curCard;
+    confirmBox('資料カード「' + cardTitle(c) + '」を消しますか。写真も消えます。つながりの出典からも外れます。元にはもどせません。', '消す', 'やめる', true).then(function (ok) {
+      if (!ok) return;
+      clearTimeout(cardTimer); cardTimer = null;
+      (c.images || []).forEach(function (id) { del('images', id); delete imgCache[id]; });
+      links.forEach(function (l) { if (l.cardId === c.id) { l.cardId = ''; l.updatedAt = Date.now(); put('links', l); } });
+      del('cards', c.id).then(function () {
+        cards = cards.filter(function (x) { return x.id !== c.id; });
+        curCard = null; goBack(); toast('消しました');
+      });
+    });
+  });
+  // 社の記録の中の、資料とつながり
+  $('recCards').addEventListener('click', function (e) { var b = e.target.closest('button[data-card]'); if (b) recToCard(b.dataset.card); });
+  $('recCardAdd').addEventListener('click', function () {
+    if (!current) return;
+    var s = current;
+    pickCard({ exclude: cards.filter(function (c) { return (c.shrineIds || []).indexOf(s.id) >= 0; }).map(function (c) { return c.id; }) }).then(function (cid) {
+      if (!cid) return;
+      if (cid === '__new') { newCard(s.id).then(function (c) { recToCard(c.id); setTimeout(function () { $('cTitle').focus(); }, 120); }); return; }
+      var c = findCard(cid); if (!c) return;
+      c.shrineIds = (c.shrineIds || []).concat(s.id); c.updatedAt = Date.now();
+      put('cards', c).then(function () { if (current === s) renderRecCards(); toast('資料を結びつけました'); });
+    });
+  });
+  $('recLinks').addEventListener('click', function (e) {
+    var o = e.target.closest('button[data-open]'); if (o) { var id = o.dataset.open; flushSave().then(function () { backStack.push({ v: 'rec', id: current.id }); openRecord(id, false, true); }); return; }
+    var ed = e.target.closest('button[data-edit]'); if (ed) editLink(findLink(ed.dataset.edit));
+  });
+  $('recLinkAdd').addEventListener('click', function () {
+    if (!current) return;
+    var s = current;
+    pickShrine({ exclude: [s.id], near: s, title: '「' + displayName(s) + '」とつなぐ社を選ぶ' }).then(function (sid) {
+      if (sid) editLink(null, s.id, sid);
+    });
+  });
+  $('sameGo').addEventListener('click', function () {
+    var ids = ($('sameBar').dataset.ids || '').split(',').filter(Boolean);
+    if (!current || !ids.length) return;
+    var s = current, now = Date.now();
+    var made = ids.map(function (oid) { return { id: 'l' + uid(), from: s.id, to: oid, type: 'same', directed: false, cardId: '', note: '', createdAt: now, updatedAt: now }; });
+    links = links.concat(made);
+    Promise.all(made.map(function (l) { return put('links', l); })).then(function () {
+      $('sameBar').classList.add('hidden'); renderRecLinks(); drawLinks(); toast('つながりの線を引きました');
+    });
+  });
+  $('sameLater').addEventListener('click', function () { $('sameBar').classList.add('hidden'); });
+}
+
+/* ---------- 社の記録の中：資料とつながり ---------- */
+function renderRecCards() {
+  if (!current) return;
+  var list = cards.filter(function (c) { return (c.shrineIds || []).indexOf(current.id) >= 0; });
+  $('recCards').innerHTML = list.length ? list.map(function (c) { return cardItem(c); }).join('') : '<p class="note">まだ結びついた資料はありません。</p>';
+}
+var LINK_TYPES = [['bunsha', '分社', true], ['kanjo', '勧請', true], ['same', '同じ祭神', false], ['shiryo', '資料で関連', false], ['other', 'その他', false]];
+function linkWord(t) { for (var i = 0; i < LINK_TYPES.length; i++) if (LINK_TYPES[i][0] === t) return LINK_TYPES[i][1]; return 'その他'; }
+function renderRecLinks() {
+  if (!current) return;
+  var me = current.id;
+  var list = links.filter(function (l) { return l.from === me || l.to === me; });
+  $('recLinks').innerHTML = list.length ? list.map(function (l) {
+    var other = find(l.from === me ? l.to : l.from);
+    if (!other) return '';
+    var arrow = !l.directed ? '―' : (l.from === me ? '→' : '←');
+    var dirText = !l.directed ? '向きなし' : (l.from === me ? 'この社から' : 'この社へ');
+    var src = l.cardId && findCard(l.cardId) ? '出典：' + cardTitle(findCard(l.cardId)) : '';
+    return '<div class="linkrow"><button type="button" class="item" data-open="' + other.id + '">' +
+      '<span class="larrow" aria-hidden="true">' + arrow + '</span>' + iconSvg(other.type, 36) +
+      '<span class="t"><span class="n">' + esc(displayName(other)) + '</span><span class="s">' + esc(linkWord(l.type) + '・' + dirText + (src ? '・' + src : '') + (l.note ? '・' + l.note : '')) + '</span></span></button>' +
+      '<button type="button" class="btn plain small" data-edit="' + l.id + '">直す</button></div>';
+  }).join('') : '<p class="note">まだつながりはありません。分社・勧請・同じ祭神などを線で結びます。</p>';
+}
+function editLink(link, fromId, toId) {
+  var isNew = !link;
+  var me = current ? current.id : fromId;
+  var l = link ? JSON.parse(JSON.stringify(link)) : { id: 'l' + uid(), from: fromId, to: toId, type: 'bunsha', directed: true, cardId: '', note: '', createdAt: Date.now() };
+  var otherId = l.from === me ? l.to : l.from;
+  var other = find(otherId), self = find(me);
+  if (!other || !self) return;
+  var dir = !l.directed ? 'none' : (l.from === me ? 'out' : 'in');
+  var o = document.createElement('div');
+  o.className = 'overlay';
+  var cardOpts = '<option value="">（なし）</option>' + cards.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); })
+    .map(function (c) { return '<option value="' + c.id + '"' + (c.id === l.cardId ? ' selected' : '') + '>' + esc(cardTitle(c)) + '</option>'; }).join('');
+  o.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-label="つながり" style="max-height:92vh;overflow:auto">' +
+    '<p class="h">つながり</p><p style="font-weight:700">' + esc(displayName(self)) + ' と ' + esc(displayName(other)) + '</p>' +
+    '<p class="h">種類</p><div class="chips" data-g="type">' + LINK_TYPES.map(function (t) { return '<button type="button" class="chip" data-v="' + t[0] + '" aria-pressed="' + (t[0] === l.type) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    '<p class="h">向き（元の社 → 分かれた先）</p><div class="chips" data-g="dir">' +
+      '<button type="button" class="chip" data-v="out" aria-pressed="' + (dir === 'out') + '">この社 → ' + esc(displayName(other)) + '</button>' +
+      '<button type="button" class="chip" data-v="in" aria-pressed="' + (dir === 'in') + '">' + esc(displayName(other)) + ' → この社</button>' +
+      '<button type="button" class="chip" data-v="none" aria-pressed="' + (dir === 'none') + '">向きなし</button></div>' +
+    '<label class="h" for="lkCard">出典（資料カード）</label><select id="lkCard" class="sel">' + cardOpts + '</select>' +
+    '<label class="h" for="lkNote">メモ</label><input type="text" id="lkNote" value="' + esc(l.note || '') + '" placeholder="例：享保年間に勧請と社伝にある">' +
+    '<div class="row" style="justify-content:space-between">' + (isNew ? '<span></span>' : '<button type="button" class="btn danger" data-a="del">消す</button>') +
+    '<span class="row"><button type="button" class="btn plain" data-a="cancel">やめる</button><button type="button" class="btn solid" data-a="save">保存</button></span></div></div>';
+  function sel(g) { var b = o.querySelector('[data-g="' + g + '"] [aria-pressed="true"]'); return b ? b.dataset.v : ''; }
+  o.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-g] button[data-v]');
+    if (c) {
+      var g = c.parentNode.dataset.g;
+      Array.prototype.forEach.call(c.parentNode.children, function (b) { b.setAttribute('aria-pressed', String(b === c)); });
+      if (g === 'type') {
+        var t = LINK_TYPES.filter(function (x) { return x[0] === c.dataset.v; })[0];
+        var want = t && t[2] ? (sel('dir') === 'none' ? 'out' : sel('dir')) : 'none';
+        Array.prototype.forEach.call(o.querySelectorAll('[data-g="dir"] button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === want)); });
+      }
+      return;
+    }
+    var b = e.target.closest('button[data-a]');
+    if (!b) { if (e.target === o) o.remove(); return; }
+    if (b.dataset.a === 'cancel') { o.remove(); return; }
+    if (b.dataset.a === 'del') {
+      confirmBox('このつながりを消しますか。', '消す', 'やめる', true).then(function (ok) {
+        if (!ok) return;
+        links = links.filter(function (x) { return x.id !== l.id; });
+        del('links', l.id).then(function () { o.remove(); renderRecLinks(); drawLinks(); });
+      });
+      return;
+    }
+    var d = sel('dir');
+    l.type = sel('type') || 'other';
+    l.directed = d !== 'none';
+    if (d === 'in') { l.from = otherId; l.to = me; } else { l.from = me; l.to = otherId; }
+    l.cardId = o.querySelector('#lkCard').value;
+    l.note = o.querySelector('#lkNote').value.trim();
+    l.updatedAt = Date.now();
+    links = links.filter(function (x) { return x.id !== l.id; }).concat(l);
+    put('links', l).then(function () { o.remove(); renderRecLinks(); drawLinks(); toast(isNew ? 'つながりを足しました' : 'つながりを直しました'); });
+  });
+  document.body.appendChild(o);
+}
+function checkSameSaijin() {
+  if (!current) return;
+  var v = (current.saijin || '').trim();
+  if (!v) { $('sameBar').classList.add('hidden'); return; }
+  var me = current.id;
+  var linked = {};
+  links.forEach(function (l) { if (l.from === me) linked[l.to] = 1; if (l.to === me) linked[l.from] = 1; });
+  var same = shrines.filter(function (s) { return s.id !== me && (s.saijin || '').trim() === v && !linked[s.id]; });
+  if (!same.length) { $('sameBar').classList.add('hidden'); return; }
+  $('sameText').textContent = same.map(displayName).join('・') + ' も、祭神が「' + v + '」です。つながりの線（同じ祭神）を引きますか。';
+  $('sameBar').dataset.ids = same.map(function (s) { return s.id; }).join(',');
+  $('sameBar').classList.remove('hidden');
+}
+
+/* ---------- 選ぶ画面（社・資料） ---------- */
+function listPicker(title, items, extraTop) {
+  return new Promise(function (res) {
+    var o = document.createElement('div');
+    o.className = 'overlay';
+    o.innerHTML = '<div class="dialog picker" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      '<p style="font-weight:700">' + esc(title) + '</p>' +
+      '<input type="search" class="pq" placeholder="名前でしぼる" aria-label="名前でしぼる">' +
+      (extraTop || '') + '<div class="plist"></div>' +
+      '<div class="row"><button type="button" class="btn plain" data-a="cancel">やめる</button></div></div>';
+    var box = o.querySelector('.plist'), q = o.querySelector('.pq');
+    function draw() {
+      var t = q.value.trim().toLowerCase();
+      var f = items.filter(function (it) { return !t || it.search.toLowerCase().indexOf(t) >= 0; });
+      box.innerHTML = f.length ? f.map(function (it) { return it.html; }).join('') : '<p class="note">見つかりません。</p>';
+    }
+    q.addEventListener('input', draw);
+    o.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-pick]');
+      if (b) { o.remove(); res(b.dataset.pick); return; }
+      if (e.target.closest('button[data-a="cancel"]') || e.target === o) { o.remove(); res(null); }
+    });
+    draw();
+    document.body.appendChild(o);
+  });
+}
+function pickShrine(opt) {
+  var ex = opt.exclude || [], near = opt.near;
+  var list = shrines.filter(function (s) { return ex.indexOf(s.id) < 0; });
+  if (near && typeof near.lat === 'number') {
+    var c = L.latLng(near.lat, near.lng);
+    list.forEach(function (s) { s._d = typeof s.lat === 'number' ? c.distanceTo([s.lat, s.lng]) : Infinity; });
+    list.sort(function (a, b) { return a._d - b._d; });
+  } else list.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  if (!list.length) { toast('選べる社がありません。先に地図で社を記録してください'); return Promise.resolve(null); }
+  return listPicker(opt.title || '社を選ぶ', list.map(function (s) {
+    var dist = near && isFinite(s._d) ? fmtDist(s._d) : '';
+    return { search: (s.name || '') + ' ' + (s.saijin || ''), html: '<button type="button" class="item" data-pick="' + s.id + '">' + iconSvg(s.type, 36) +
+      '<span class="t"><span class="n">' + esc(displayName(s)) + '</span><span class="s">' + esc((s.saijin || '') + (dist ? (s.saijin ? '・' : '') + dist : '')) + '</span></span></button>' };
+  }));
+}
+function pickCard(opt) {
+  var ex = opt.exclude || [];
+  var list = cards.filter(function (c) { return ex.indexOf(c.id) < 0; }).sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  var top = '<button type="button" class="btn solid" data-pick="__new" style="width:100%">＋ 新しい資料カードを作る</button>';
+  return listPicker('結びつける資料を選ぶ', list.map(function (c) {
+    return { search: (c.title || '') + ' ' + (c.author || ''), html: cardItem(c).replace('data-card=', 'data-pick=') };
+  }), top);
+}
+
+/* ---------- 地図：つながりの線 ---------- */
+function linkStyle(t, night) {
+  var acc = night ? '#e8b25a' : '#b3402a', ink = night ? '#ebe5d6' : '#2b2723', sub = night ? '#a9b0bb' : '#5a534b';
+  switch (t) {
+    case 'bunsha': return { color: acc, weight: 3, opacity: 0.9 };
+    case 'kanjo': return { color: acc, weight: 3, opacity: 0.9, dashArray: '9 6' };
+    case 'same': return { color: ink, weight: 2.4, opacity: 0.8, dashArray: '1 7', lineCap: 'round' };
+    case 'shiryo': return { color: sub, weight: 2, opacity: 0.85, dashArray: '5 6' };
+    default: return { color: sub, weight: 1.6, opacity: 0.85 };
+  }
+}
+function drawLinks() {
+  if (!linkLayer || !map) return;
+  linkLayer.clearLayers();
+  var night = document.body.classList.contains('night'), z = map.getZoom();
+  // 同じ2つの社の間の線は、少しずらして並べる
+  var groups = {};
+  links.forEach(function (l) { var k = [l.from, l.to].sort().join('|'); (groups[k] = groups[k] || []).push(l.id); });
+  links.forEach(function (l) {
+    var a = find(l.from), b = find(l.to);
+    if (!a || !b || typeof a.lat !== 'number' || typeof b.lat !== 'number') return;
+    var st = linkStyle(l.type, night);
+    var pa = map.latLngToLayerPoint([a.lat, a.lng]), pb = map.latLngToLayerPoint([b.lat, b.lng]);
+    var g = groups[[l.from, l.to].sort().join('|')], gi = g.indexOf(l.id), off = (gi - (g.length - 1) / 2) * 10;
+    if (off) {
+      var base = l.from < l.to ? [pa, pb] : [pb, pa];
+      var dx = base[1].x - base[0].x, dy = base[1].y - base[0].y, n = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ox = -dy / n * off, oy = dx / n * off;
+      pa = L.point(pa.x + ox, pa.y + oy); pb = L.point(pb.x + ox, pb.y + oy);
+    }
+    L.polyline([map.layerPointToLatLng(pa), map.layerPointToLatLng(pb)], Object.assign({ interactive: false }, st)).addTo(linkLayer);
+    var len = pa.distanceTo(pb);
+    if (len < 40) return;
+    if (l.directed) {
+      var ang = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;
+      var t = Math.max(0.5, 1 - 26 / len);
+      var at = map.layerPointToLatLng(L.point(pa.x + (pb.x - pa.x) * t, pa.y + (pb.y - pa.y) * t));
+      L.marker(at, { icon: L.divIcon({ html: '<div class="larr" style="transform:rotate(' + ang.toFixed(1) + 'deg);border-left-color:' + st.color + '"></div>', className: '', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false, keyboard: false }).addTo(linkLayer);
+    }
+    if (z >= 13 && len > 90) {
+      var lt = 0.5 + (g.length > 1 ? (gi - (g.length - 1) / 2) * 0.34 : 0);
+      if (l.from > l.to) lt = 1 - lt;
+      var mid = map.layerPointToLatLng(L.point(pa.x + (pb.x - pa.x) * lt, pa.y + (pb.y - pa.y) * lt));
+      L.marker(mid, { icon: L.divIcon({ html: '<span class="llab">' + esc(linkWord(l.type)) + '</span>', className: '', iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(linkLayer);
+    }
+  });
 }
 
 /* ---------- 新しい版の知らせ ---------- */
@@ -2086,8 +2630,7 @@ function initUpdate() {
 function start() {
   setTheme(LS.get('theme', 'day') === 'night');
   initMap();
-  openDB().then(function () { return getAll('shrines'); }).then(function (all) {
-    shrines = all || [];
+  openDB().then(loadAll).then(function () {
     drawMarkers();
     if (!LS.get('view', null) && shrines.length) fitAll();
     bind();
@@ -2097,6 +2640,7 @@ function start() {
     $('bkStop').addEventListener('click', bkStop);
     window.addEventListener('online', function () { backupNow(false); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) backupNow(false); });
+    bindCards();
     bkStart();
     initUpdate();
     if (navigator.storage && navigator.storage.persist) {
@@ -2113,7 +2657,7 @@ function start() {
     console.error(e);
   });
 }
-window.__yashiro = { backupNow: function (m) { return backupNow(m); }, bkQ: bkQ, onPos: function (p) { onPos(p); }, get track() { return track; }, get shrines() { return shrines; }, openRecord: function (id) { openRecord(id); }, startPick: startPick, confirmPick: function () { confirmPick(); }, map: function () { return map; } };
+window.__yashiro = { get cards() { return cards; }, get links() { return links; }, openCard: function (id) { openCard(id); }, backupNow: function (m) { return backupNow(m); }, bkQ: bkQ, onPos: function (p) { onPos(p); }, get track() { return track; }, get shrines() { return shrines; }, openRecord: function (id) { openRecord(id); }, startPick: startPick, confirmPick: function () { confirmPick(); }, map: function () { return map; } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>

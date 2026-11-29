@@ -1,5 +1,5 @@
 /* おやしろ手帳 オフライン用の仕組み（service worker） */
-var VER = 'oyashiro-app-192d59786b';
+var VER = 'oyashiro-app-a34563d819';
 var TILES = 'yashiro-tiles';
 var FONTS = 'yashiro-fonts';
 var MAX_TILES = 3000;
